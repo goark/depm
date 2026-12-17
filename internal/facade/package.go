@@ -116,7 +116,7 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 	return packageCmd
 }
 
-/* Copyright 2020 Spiegel
+/* Copyright 2020-2026 Spiegel
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.

@@ -3,7 +3,7 @@ package dependency
 import (
 	"sort"
 
-	"github.com/goark/depm/modules"
+	"github.com/goark/depm/internal/modules"
 )
 
 //EdgePackage is Graph of dependent packages

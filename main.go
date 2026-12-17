@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/goark/depm/facade"
+	"github.com/goark/depm/internal/facade"
 	"github.com/goark/gocli/rwi"
 )
 

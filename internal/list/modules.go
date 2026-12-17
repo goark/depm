@@ -1,6 +1,6 @@
 package list
 
-import "github.com/goark/depm/golist"
+import "github.com/goark/depm/internal/golist"
 
 //Modules is list of Modules.
 type Modules struct {

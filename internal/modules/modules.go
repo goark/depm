@@ -1,8 +1,8 @@
 package modules
 
 import (
-	"github.com/goark/depm/golist"
-	"github.com/goark/depm/packages"
+	"github.com/goark/depm/internal/golist"
+	"github.com/goark/depm/internal/packages"
 )
 
 //Module information

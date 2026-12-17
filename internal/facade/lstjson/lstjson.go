@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/goark/depm/golist"
+	"github.com/goark/depm/internal/golist"
 	"github.com/goark/errs"
 )
 

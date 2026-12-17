@@ -6,39 +6,30 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/goark/depm/dependency"
-	"github.com/goark/depm/facade/modjson"
-	"github.com/goark/depm/golist"
-	"github.com/goark/depm/modules"
+	"github.com/goark/depm/internal/facade/lstjson"
+	"github.com/goark/depm/internal/golist"
+	"github.com/goark/depm/internal/list"
 	"github.com/goark/errs"
 	"github.com/goark/gocli/rwi"
 	"github.com/spf13/cobra"
 )
 
 // newModuleCmd returns cobra.Command instance for show sub-command
-func newModuleCmd(ui *rwi.RWI) *cobra.Command {
-	moduleCmd := &cobra.Command{
-		Use:     "module [flags] [package import path]",
-		Aliases: []string{"mod", "m"},
-		Short:   "analyze dependency modules",
-		Long:    "analyze dependency modules.",
+func newListCmd(ui *rwi.RWI) *cobra.Command {
+	listCmd := &cobra.Command{
+		Use:     "list [flags] [package import path]",
+		Aliases: []string{"lst", "l"},
+		Short:   "list modules",
+		Long:    "list modules, compatible 'go list -m' command",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			//Options
-			dotFlag, err := cmd.Flags().GetBool("dot")
+			jsonFlag, err := cmd.Flags().GetBool("json")
 			if err != nil {
-				return debugPrint(ui, errs.New("Error in --dot option", errs.WithCause(err)))
-			}
-			dotConfFile, err := cmd.Flags().GetString("dot-config")
-			if err != nil {
-				return debugPrint(ui, errs.New("Error in --dot-config option", errs.WithCause(err)))
+				return debugPrint(ui, errs.New("Error in --json option", errs.WithCause(err)))
 			}
 			updFlag, err := cmd.Flags().GetBool("check-update")
 			if err != nil {
 				return debugPrint(ui, errs.New("Error in --check-update option", errs.WithCause(err)))
-			}
-			includeInternal, err := cmd.Flags().GetBool("include-internal")
-			if err != nil {
-				return debugPrint(ui, errs.New("Error in --include-internal option", errs.WithCause(err)))
 			}
 
 			//package path
@@ -52,7 +43,7 @@ func newModuleCmd(ui *rwi.RWI) *cobra.Command {
 			defer stop()
 
 			//Run command
-			ms, err := modules.ImportModules(
+			ms, err := list.ImportModules(
 				ctx,
 				golist.New(
 					golist.WithGOARCH(goarchString),
@@ -63,56 +54,46 @@ func newModuleCmd(ui *rwi.RWI) *cobra.Command {
 				),
 				path,
 				updFlag,
-				includeInternal,
 			)
 			if err != nil {
 				return debugPrint(ui, errs.Wrap(
 					err,
-					errs.WithContext("dotFlag", dotFlag),
-					errs.WithContext("dotConfFile", dotConfFile),
+					errs.WithContext("jsonFlag", jsonFlag),
 					errs.WithContext("updFlag", updFlag),
 					errs.WithContext("path", path),
 				))
 			}
-			ds := dependency.NewModules(ms)
 
 			//Output
-			if dotFlag {
-				s, err := modjson.EncodeDot(ds, dotConfFile)
+			if jsonFlag {
+				b, err := lstjson.Encode(ms)
 				if err != nil {
 					return debugPrint(ui, errs.Wrap(
 						err,
-						errs.WithContext("dotFlag", dotFlag),
-						errs.WithContext("dotConfFile", dotConfFile),
+						errs.WithContext("jsonFlag", jsonFlag),
 						errs.WithContext("updFlag", updFlag),
 						errs.WithContext("path", path),
 					))
 				}
-				return ui.Outputln(s)
+				return ui.OutputBytes(b)
 			} else {
-				b, err := modjson.Encode(ds)
+				b, err := lstjson.EncodeText(ms)
 				if err != nil {
 					return debugPrint(ui, errs.Wrap(
 						err,
-						errs.WithContext("dotFlag", dotFlag),
-						errs.WithContext("dotConfFile", dotConfFile),
+						errs.WithContext("jsonFlag", jsonFlag),
 						errs.WithContext("updFlag", updFlag),
 						errs.WithContext("path", path),
 					))
 				}
-				if err := ui.OutputBytes(b); err != nil {
-					return err
-				}
-				return ui.Outputln()
+				return ui.OutputBytes(b)
 			}
 		},
 	}
-	moduleCmd.Flags().BoolP("dot", "", false, "output by DOT language")
-	moduleCmd.Flags().StringP("dot-config", "", "", "config file for DOT language")
-	moduleCmd.Flags().BoolP("check-update", "u", false, "check updating module")
-	moduleCmd.Flags().BoolP("include-internal", "i", false, "include internal packages")
+	listCmd.Flags().BoolP("json", "j", false, "output by JSON format")
+	listCmd.Flags().BoolP("check-update", "u", false, "check updating module")
 
-	return moduleCmd
+	return listCmd
 }
 
 /* Copyright 2020 Spiegel

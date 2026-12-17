@@ -3,7 +3,7 @@ package packages
 import (
 	"strings"
 
-	"github.com/goark/depm/golist"
+	"github.com/goark/depm/internal/golist"
 	"golang.org/x/tools/imports"
 )
 

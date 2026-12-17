@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"io"
 
-	"github.com/goark/depm/subproc"
+	"github.com/goark/depm/internal/subproc"
 	"github.com/goark/errs"
 )
 

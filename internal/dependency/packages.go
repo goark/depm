@@ -3,7 +3,7 @@ package dependency
 import (
 	"sort"
 
-	"github.com/goark/depm/packages"
+	"github.com/goark/depm/internal/packages"
 )
 
 //NodePackage is Graph of dependent packages

@@ -3,8 +3,8 @@ package modules
 import (
 	"context"
 
-	"github.com/goark/depm/golist"
-	"github.com/goark/depm/packages"
+	"github.com/goark/depm/internal/golist"
+	"github.com/goark/depm/internal/packages"
 	"github.com/goark/errs"
 )
 

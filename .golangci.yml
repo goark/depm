@@ -2,6 +2,6 @@ version: "2"
 linters:
   exclusions:
     rules:
-      - path: subproc/cmd.go
+      - path: internal/subproc/cmd.go
         linters: [gosec]
         text: "G204:"

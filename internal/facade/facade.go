@@ -3,7 +3,7 @@ package facade
 import (
 	"runtime"
 
-	"github.com/goark/depm/ecode"
+	"github.com/goark/depm/internal/ecode"
 	"github.com/goark/errs"
 	"github.com/goark/gocli/exitcode"
 	"github.com/goark/gocli/rwi"

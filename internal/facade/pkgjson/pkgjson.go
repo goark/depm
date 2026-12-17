@@ -3,11 +3,11 @@ package pkgjson
 import (
 	"encoding/json"
 
-	"github.com/goark/depm/dependency"
-	"github.com/goark/depm/dotenc"
-	"github.com/goark/depm/golist"
-	"github.com/goark/depm/modules"
-	"github.com/goark/depm/packages"
+	"github.com/goark/depm/internal/dependency"
+	"github.com/goark/depm/internal/dotenc"
+	"github.com/goark/depm/internal/golist"
+	"github.com/goark/depm/internal/modules"
+	"github.com/goark/depm/internal/packages"
 	"github.com/goark/errs"
 )
 

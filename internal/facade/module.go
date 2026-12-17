@@ -6,22 +6,22 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/goark/depm/dependency"
-	"github.com/goark/depm/facade/pkgjson"
-	"github.com/goark/depm/golist"
-	"github.com/goark/depm/packages"
+	"github.com/goark/depm/internal/dependency"
+	"github.com/goark/depm/internal/facade/modjson"
+	"github.com/goark/depm/internal/golist"
+	"github.com/goark/depm/internal/modules"
 	"github.com/goark/errs"
 	"github.com/goark/gocli/rwi"
 	"github.com/spf13/cobra"
 )
 
-// newPackageCmd returns cobra.Command instance for show sub-command
-func newPackageCmd(ui *rwi.RWI) *cobra.Command {
-	packageCmd := &cobra.Command{
-		Use:     "package [flags] [package import path]",
-		Aliases: []string{"pkg", "p"},
-		Short:   "analyze dependency packages",
-		Long:    "analyze dependency packages.",
+// newModuleCmd returns cobra.Command instance for show sub-command
+func newModuleCmd(ui *rwi.RWI) *cobra.Command {
+	moduleCmd := &cobra.Command{
+		Use:     "module [flags] [package import path]",
+		Aliases: []string{"mod", "m"},
+		Short:   "analyze dependency modules",
+		Long:    "analyze dependency modules.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			//Options
 			dotFlag, err := cmd.Flags().GetBool("dot")
@@ -32,13 +32,13 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 			if err != nil {
 				return debugPrint(ui, errs.New("Error in --dot-config option", errs.WithCause(err)))
 			}
+			updFlag, err := cmd.Flags().GetBool("check-update")
+			if err != nil {
+				return debugPrint(ui, errs.New("Error in --check-update option", errs.WithCause(err)))
+			}
 			includeInternal, err := cmd.Flags().GetBool("include-internal")
 			if err != nil {
 				return debugPrint(ui, errs.New("Error in --include-internal option", errs.WithCause(err)))
-			}
-			includeStd, err := cmd.Flags().GetBool("include-standard")
-			if err != nil {
-				return debugPrint(ui, errs.New("Error in --include-standard option", errs.WithCause(err)))
 			}
 
 			//package path
@@ -52,7 +52,7 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 			defer stop()
 
 			//Run command
-			ps, err := packages.ImportPackages(
+			ms, err := modules.ImportModules(
 				ctx,
 				golist.New(
 					golist.WithGOARCH(goarchString),
@@ -62,43 +62,42 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 					golist.EnableHideWindow(), //Windows only
 				),
 				path,
+				updFlag,
+				includeInternal,
 			)
 			if err != nil {
 				return debugPrint(ui, errs.Wrap(
 					err,
-					errs.WithContext("path", path),
 					errs.WithContext("dotFlag", dotFlag),
 					errs.WithContext("dotConfFile", dotConfFile),
-					errs.WithContext("includeInternal", includeInternal),
-					errs.WithContext("includeStd", includeStd),
+					errs.WithContext("updFlag", updFlag),
+					errs.WithContext("path", path),
 				))
 			}
-			ds := dependency.NewPackages(ps, includeStd, includeInternal)
+			ds := dependency.NewModules(ms)
 
 			//Output
 			if dotFlag {
-				s, err := pkgjson.EncodeDot(ds, dotConfFile)
+				s, err := modjson.EncodeDot(ds, dotConfFile)
 				if err != nil {
 					return debugPrint(ui, errs.Wrap(
 						err,
-						errs.WithContext("path", path),
 						errs.WithContext("dotFlag", dotFlag),
 						errs.WithContext("dotConfFile", dotConfFile),
-						errs.WithContext("includeInternal", includeInternal),
-						errs.WithContext("includeStd", includeStd),
+						errs.WithContext("updFlag", updFlag),
+						errs.WithContext("path", path),
 					))
 				}
 				return ui.Outputln(s)
 			} else {
-				b, err := pkgjson.Encode(ds)
+				b, err := modjson.Encode(ds)
 				if err != nil {
 					return debugPrint(ui, errs.Wrap(
 						err,
-						errs.WithContext("path", path),
 						errs.WithContext("dotFlag", dotFlag),
 						errs.WithContext("dotConfFile", dotConfFile),
-						errs.WithContext("includeInternal", includeInternal),
-						errs.WithContext("includeStd", includeStd),
+						errs.WithContext("updFlag", updFlag),
+						errs.WithContext("path", path),
 					))
 				}
 				if err := ui.OutputBytes(b); err != nil {
@@ -108,12 +107,12 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 			}
 		},
 	}
-	packageCmd.Flags().BoolP("dot", "", false, "output by DOT language")
-	packageCmd.Flags().StringP("dot-config", "", "", "config file for DOT language")
-	packageCmd.Flags().BoolP("include-internal", "i", false, "include internal packages")
-	packageCmd.Flags().BoolP("include-standard", "s", false, "include standard Go library")
+	moduleCmd.Flags().BoolP("dot", "", false, "output by DOT language")
+	moduleCmd.Flags().StringP("dot-config", "", "", "config file for DOT language")
+	moduleCmd.Flags().BoolP("check-update", "u", false, "check updating module")
+	moduleCmd.Flags().BoolP("include-internal", "i", false, "include internal packages")
 
-	return packageCmd
+	return moduleCmd
 }
 
 /* Copyright 2020 Spiegel

@@ -22,7 +22,7 @@ builds:
   main: ./
   flags:
   - -trimpath
-  ldflags: -s -w -X github.com/goark/depm/facade.Version=v{{ .Version }}
+  ldflags: -s -w -X github.com/goark/depm/internal/facade.Version=v{{ .Version }}
   binary: depm
 
 archives:

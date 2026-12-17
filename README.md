@@ -4,7 +4,7 @@
 [![GitHub license](https://img.shields.io/badge/license-Apache%202-blue.svg)](https://raw.githubusercontent.com/goark/depm/master/LICENSE)
 [![GitHub release](https://img.shields.io/github/release/goark/depm.svg)](https://github.com/goark/depm/releases/latest)
 
-This package is required Go 1.19 or later.
+[depm] requires Go 1.26 or later.
 
 **Migrated repository to [github.com/goark/depm][depm]**
 
@@ -79,22 +79,24 @@ $ depm package | jq .
       "ImportPath": "github.com/BurntSushi/toml",
       "Module": {
         "Path": "github.com/BurntSushi/toml",
-        "Version": "v1.0.0",
-        "License": "MIT"
+        "Version": "v1.6.0",
+        "License": "Copyright"
       }
     }
   },
   {
     "Package": {
-      "ImportPath": "github.com/emicklei/dot",
+      "ImportPath": "github.com/davecgh/go-spew/spew",
+      "Unsafe": true,
       "Module": {
-        "Path": "github.com/emicklei/dot",
-        "Version": "v0.16.0",
-        "License": "MIT"
+        "Path": "github.com/davecgh/go-spew",
+        "Version": "v1.1.1",
+        "License": "Copyright"
       }
     }
   },
 ...
+]
 ```
 
 ### Analyze dependency Modules
@@ -127,8 +129,8 @@ $ depm module | jq .
 [
   {
     "Module": {
-      "Path": "github.com/BurntSushi/toml@v1.0.0",
-      "License": "MIT",
+      "Path": "github.com/BurntSushi/toml@v1.6.0",
+      "License": "Copyright",
       "Packages": [
         "github.com/BurntSushi/toml"
       ]
@@ -136,14 +138,16 @@ $ depm module | jq .
   },
   {
     "Module": {
-      "Path": "github.com/emicklei/dot@v0.16.0",
-      "License": "MIT",
+      "Path": "github.com/davecgh/go-spew@v1.1.1",
+      "Unsafe": true,
+      "License": "Copyright",
       "Packages": [
-        "github.com/emicklei/dot"
+        "github.com/davecgh/go-spew/spew"
       ]
     }
   },
   ...
+]
 ```
 
 ### Output DOT Language Format with Configuration File
@@ -157,7 +161,7 @@ $ depm module | jq .
 
 ```
 $ cd /path/to/depm
-$ depm module --dot --dot-config dotenc/sample.toml | dot -Tpng -o output.png
+$ depm module --dot --dot-config internal/dotenc/sample.toml | dot -Tpng -o output.png
 ```
 
 [![output.png](./output.png)](./output.png)
@@ -187,19 +191,19 @@ Global Flags:
 
 $ cd /path/to/depm
 $ depm list
-github.com/BurntSushi/toml v1.0.0
-github.com/emicklei/dot v0.16.0
+github.com/BurntSushi/toml v1.6.0
+github.com/davecgh/go-spew v1.1.1
+github.com/emicklei/dot v1.11.0
 github.com/goark/depm
-github.com/goark/errs v1.1.0
-github.com/goark/gocli v0.12.0
-github.com/google/licenseclassifier v0.0.0-20210722185704-3043a050f148
-github.com/sergi/go-diff v1.0.0
-github.com/spf13/cobra v1.4.0
-github.com/spf13/pflag v1.0.5
-golang.org/x/mod v0.5.1
-golang.org/x/sys v0.0.0-20211019181941-9d821ace8654
-golang.org/x/tools v0.1.9
-golang.org/x/xerrors v0.0.0-20200804184101-5ec99f83aff1
+github.com/goark/errs v1.3.4
+github.com/goark/gocli v0.14.0
+github.com/google/licenseclassifier/v2 v2.0.0
+github.com/sergi/go-diff v1.4.5
+github.com/spf13/cobra v1.10.2
+github.com/spf13/pflag v1.1.0
+golang.org/x/mod v0.44.0
+golang.org/x/sync v0.25.0
+golang.org/x/tools v0.54.0
 ```
 
 ## Modules Requirement Graph

@@ -3,6 +3,7 @@ package facade
 import (
 	"context"
 	"os"
+	"os/signal"
 	"syscall"
 
 	"github.com/goark/depm/dependency"
@@ -11,11 +12,10 @@ import (
 	"github.com/goark/depm/packages"
 	"github.com/goark/errs"
 	"github.com/goark/gocli/rwi"
-	"github.com/goark/gocli/signal"
 	"github.com/spf13/cobra"
 )
 
-//newPackageCmd returns cobra.Command instance for show sub-command
+// newPackageCmd returns cobra.Command instance for show sub-command
 func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 	packageCmd := &cobra.Command{
 		Use:     "package [flags] [package import path]",
@@ -47,9 +47,13 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 				path = args[0]
 			}
 
+			// Prepare context for signal handling
+			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			defer stop()
+
 			//Run command
 			ps, err := packages.ImportPackages(
-				signal.Context(context.Background(), os.Interrupt, syscall.SIGTERM),
+				ctx,
 				golist.New(
 					golist.WithGOARCH(goarchString),
 					golist.WithGOOS(goosString),

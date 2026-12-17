@@ -3,6 +3,7 @@ package facade
 import (
 	"context"
 	"os"
+	"os/signal"
 	"syscall"
 
 	"github.com/goark/depm/facade/lstjson"
@@ -10,11 +11,10 @@ import (
 	"github.com/goark/depm/list"
 	"github.com/goark/errs"
 	"github.com/goark/gocli/rwi"
-	"github.com/goark/gocli/signal"
 	"github.com/spf13/cobra"
 )
 
-//newModuleCmd returns cobra.Command instance for show sub-command
+// newModuleCmd returns cobra.Command instance for show sub-command
 func newListCmd(ui *rwi.RWI) *cobra.Command {
 	listCmd := &cobra.Command{
 		Use:     "list [flags] [package import path]",
@@ -38,9 +38,13 @@ func newListCmd(ui *rwi.RWI) *cobra.Command {
 				path = args[0]
 			}
 
+			// Prepare context for signal handling
+			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			defer stop()
+
 			//Run command
 			ms, err := list.ImportModules(
-				signal.Context(context.Background(), os.Interrupt, syscall.SIGTERM),
+				ctx,
 				golist.New(
 					golist.WithGOARCH(goarchString),
 					golist.WithGOOS(goosString),

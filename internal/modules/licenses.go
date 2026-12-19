@@ -27,7 +27,11 @@ func newScanOptions() *licenses.ScanOptions {
 	return &options
 }
 
+// FindLicense returns a detected license. A nil context does not support cancellation.
 func FindLicense(ctx context.Context, dir string) string {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	if ctx.Err() != nil {
 		return ""
 	}

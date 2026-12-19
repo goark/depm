@@ -27,10 +27,13 @@ func newScanOptions() *licenses.ScanOptions {
 	return &options
 }
 
-func FindLicense(dir string) string {
+func FindLicense(ctx context.Context, dir string) string {
+	if ctx.Err() != nil {
+		return ""
+	}
 	// Scan the repository for licenses
-	report, err := licenses.ScanRepository(context.Background(), matcher, dir, *scanOptions)
-	if err != nil {
+	report, err := licenses.ScanRepository(ctx, matcher, dir, *scanOptions)
+	if err != nil || ctx.Err() != nil {
 		return ""
 	}
 	found := map[string]bool{}

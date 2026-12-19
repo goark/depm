@@ -1,11 +1,13 @@
 package modules
 
 import (
+	"context"
+
 	"github.com/goark/depm/internal/golist"
 	"github.com/goark/depm/internal/packages"
 )
 
-//Module information
+// Module information
 type Module struct {
 	Name      Name     // module name (path and version)
 	Node      bool     // node module
@@ -22,7 +24,7 @@ type Module struct {
 	Error     error    // error loading module
 }
 
-func newModule(m *golist.Module, node, edge bool) *Module {
+func newModule(ctx context.Context, m *golist.Module, node, edge bool) *Module {
 	if m == nil {
 		return nil
 	}
@@ -48,28 +50,28 @@ func newModule(m *golist.Module, node, edge bool) *Module {
 	}
 	if len(m.Dir) > 0 {
 		// fmt.Println(m.Dir)
-		mm.License = FindLicense(m.Dir)
+		mm.License = FindLicense(ctx, m.Dir)
 	}
 
 	return mm
 }
 
-//Valid returns true if is not Incomplete
+// Valid returns true if is not Incomplete
 func (m *Module) Valid() bool {
 	return m != nil && m.Error == nil
 }
 
-//Equal returns true if left == right
+// Equal returns true if left == right
 func (left *Module) Equal(right *Module) bool {
 	return left.Valid() && right.Valid() && left.Name.Equal(right.Name)
 }
 
-//EdgeOnly returns true if is not Node and is Edge
+// EdgeOnly returns true if is not Node and is Edge
 func (m *Module) EdgeOnly() bool {
 	return !m.Valid() || (!m.Node && m.Edge)
 }
 
-//SetPackage sets package name to Module
+// SetPackage sets package name to Module
 func (m *Module) SetPackage(p *packages.Package) {
 	if m == nil {
 		return
@@ -84,15 +86,15 @@ func (m *Module) SetPackage(p *packages.Package) {
 	m.UseUnsafe = p.UseUnsafe
 }
 
-//SetDeps sets dependency module name to Module
-func (m *Module) SetDep(mm *golist.Module) *Module {
+// SetDeps sets dependency module name to Module
+func (m *Module) SetDep(ctx context.Context, mm *golist.Module) *Module {
 	if m == nil || mm == nil {
 		return nil
 	}
 	if m.Name.EqualAll(mm.Path, mm.Version) {
 		return nil
 	}
-	dm := newModule(mm, false, true)
+	dm := newModule(ctx, mm, false, true)
 	for _, nm := range m.Deps {
 		if nm.EqualAll(mm.Path, mm.Version) {
 			return dm
@@ -102,12 +104,12 @@ func (m *Module) SetDep(mm *golist.Module) *Module {
 	return dm
 }
 
-//Modules is list of Modules.
+// Modules is list of Modules.
 type Modules struct {
 	list []*Module
 }
 
-//Set method sets Module instance to Modules
+// Set method sets Module instance to Modules
 func (ms *Modules) Set(m *Module) *Module {
 	if ms == nil {
 		return nil
@@ -121,7 +123,7 @@ func (ms *Modules) Set(m *Module) *Module {
 	return m
 }
 
-//Get method gets Module instance from Modules
+// Get method gets Module instance from Modules
 func (ms *Modules) Get(name Name) *Module {
 	if ms == nil {
 		return nil
@@ -134,20 +136,20 @@ func (ms *Modules) Get(name Name) *Module {
 	return nil
 }
 
-//Set method sets Module instance to Modules
-func (ms *Modules) Add(m *golist.Module) *Module {
+// Set method sets Module instance to Modules
+func (ms *Modules) Add(ctx context.Context, m *golist.Module) *Module {
 	if ms == nil || m == nil {
 		return nil
 	}
 	mm := ms.Get(newName(m.Path, m.Version))
 	if mm == nil {
-		mm = newModule(m, true, false)
+		mm = newModule(ctx, m, true, false)
 		ms.list = append(ms.list, mm)
 	}
 	return mm
 }
 
-//List method returns list of modules.
+// List method returns list of modules.
 func (ms *Modules) List() []*Module {
 	if ms == nil {
 		return nil
@@ -155,7 +157,7 @@ func (ms *Modules) List() []*Module {
 	return ms.list
 }
 
-/* Copyright 2020-2021 Spiegel
+/* Copyright 2020-2026 Spiegel
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.

@@ -77,7 +77,7 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 
 			//Output
 			if dotFlag {
-				s, err := pkgjson.EncodeDot(ds, dotConfFile)
+				s, err := pkgjson.EncodeDot(ctx, ds, dotConfFile)
 				if err != nil {
 					return debugPrint(ui, errs.Wrap(
 						err,
@@ -90,7 +90,7 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 				}
 				return ui.Outputln(s)
 			} else {
-				b, err := pkgjson.Encode(ds)
+				b, err := pkgjson.Encode(ctx, ds)
 				if err != nil {
 					return debugPrint(ui, errs.Wrap(
 						err,

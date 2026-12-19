@@ -1,39 +1,55 @@
 package modules
 
 import (
-	"os"
-	"path/filepath"
-	"regexp"
+	"context"
+	"maps"
+	"slices"
 
-	licenseclassifier "github.com/google/licenseclassifier/v2"
-	"github.com/google/licenseclassifier/v2/assets"
+	"github.com/git-pkgs/licenses"
 )
 
 var (
-	licenseRegexp = regexp.MustCompile(`^(?i)(LICEN(S|C)E|COPYING|README|NOTICE)(\..+)?$`)
-	classifier    *licenseclassifier.Classifier
+	// licenseRegexp = regexp.MustCompile(`^(?i)(LICEN(S|C)E|COPYING|README|NOTICE)(\..+)?$`)
+	// classifier    *licenseclassifier.Classifier
+	matcher     *licenses.Matcher
+	scanOptions *licenses.ScanOptions
 )
 
 func init() {
-	classifier, _ = assets.DefaultClassifier()
+	// classifier, _ = assets.DefaultClassifier()
+	matcher, _ = licenses.New()
+	scanOptions = newScanOptions()
+}
+
+func newScanOptions() *licenses.ScanOptions {
+	options := licenses.DefaultScanOptions()
+	options.SkipDirs = map[string]bool{".git": true, ".github": true, "vendor": true}
+	return &options
 }
 
 func FindLicense(dir string) string {
-	files, err := os.ReadDir(dir)
+	// Scan the repository for licenses
+	report, err := licenses.ScanRepository(context.Background(), matcher, dir, *scanOptions)
 	if err != nil {
 		return ""
 	}
-	for _, f := range files {
-		if licenseRegexp.MatchString(f.Name()) {
-			path := filepath.Join(dir, f.Name())
-			if content, err := os.ReadFile(filepath.Clean(path)); err == nil {
-				if res := classifier.Match(content); len(res.Matches) > 0 {
-					return res.Matches[0].Name
-				}
+	found := map[string]bool{}
+	for _, file := range report.Files {
+		if _, ok := slices.BinarySearch(file.Roles, "license"); ok { // Only consider files with the "license" role
+			for _, d := range file.Detections {
+				found[d.Expression] = true
 			}
 		}
 	}
-	return ""
+	if len(found) == 0 {
+		return ""
+	}
+	licenses := slices.Collect(maps.Keys(found))
+	if len(licenses) == 1 {
+		return licenses[0]
+	}
+	slices.Sort(licenses) // Sort the licenses alphabetically
+	return licenses[0]
 }
 
 /* Copyright 2021-2026 Spiegel

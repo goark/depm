@@ -1,7 +1,6 @@
 package facade
 
 import (
-	"context"
 	"os"
 	"os/signal"
 	"syscall"
@@ -48,7 +47,7 @@ func newPackageCmd(ui *rwi.RWI) *cobra.Command {
 			}
 
 			// Prepare context for signal handling
-			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
 
 			//Run command
